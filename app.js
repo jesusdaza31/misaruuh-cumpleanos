@@ -1173,6 +1173,244 @@
     setTimeout(() => slots[0].focus(), 200);
   }
 
+  // ==================== BÚSQUEDA DE LOS 2 REGALOS ====================
+  function normalizeLetters(str) {
+    return (str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-ZñÑ]/g, "")
+      .toUpperCase();
+  }
+
+  function initGiftsHunt() {
+    const statusTitle = document.getElementById("gifts-status-title");
+    const btn1 = document.getElementById("gift-btn-1");
+    const btn2 = document.getElementById("gift-btn-2");
+    const hint1 = document.getElementById("gift-hint-1");
+    const hint2 = document.getElementById("gift-hint-2");
+    const notesBox = document.getElementById("gift-unlocked-notes");
+
+    const modal = document.getElementById("gift-modal");
+    const closeBtn = document.getElementById("gift-modal-close");
+    const badgeEl = document.getElementById("gift-modal-badge");
+    const questionEl = document.getElementById("gift-modal-question");
+    const clueEl = document.getElementById("gift-modal-clue");
+    const inputsContainer = document.getElementById("gift-modal-inputs");
+    const feedbackEl = document.getElementById("gift-modal-feedback");
+    const rewardEl = document.getElementById("gift-modal-reward");
+
+    if (!modal || !btn1 || !btn2) return;
+
+    const gifts = {
+      1: {
+        badge: "Regalo 1 · Anillo de seguridad",
+        question: "¿Cuál es el apodo que solo me dices tú a mí?",
+        clue: "",
+        parts: [{ type: "slots", answer: "TITO" }],
+        reward: "¡Felicidades! Tu regalo se encuentra en el bifét de la sala, en la parte de abajo.",
+        unlocked: false
+      },
+      2: {
+        badge: "Regalo 2 · Último anillo de seguridad",
+        question: "¿Cuál fue la melodía que aprendimos a tocar en piano jajajaj?",
+        clue: "Pista: completa el nombre de la melodía",
+        parts: [
+          { type: "slots", answer: "HIMNO" },
+          { type: "fixed", text: "DE LA" },
+          { type: "slots", answer: "ALEGRIA" }
+        ],
+        reward: "¡Felicidades! Tu último regalo está en el arbolito de Navidad. 🎄🎁",
+        unlocked: false
+      }
+    };
+
+    function updateSummary() {
+      const done1 = gifts[1].unlocked;
+      const done2 = gifts[2].unlocked;
+
+      if (done1) {
+        btn1.classList.add("unlocked");
+        hint1.textContent = "✓ Descubierto";
+      }
+      if (done2) {
+        btn2.classList.add("unlocked");
+        hint2.textContent = "✓ Descubierto";
+      }
+
+      if (done1 && done2) {
+        statusTitle.textContent = "¡Descubriste todos tus regalos! 🎄🎁";
+      } else if (done1 || done2) {
+        statusTitle.textContent = "¡Vamos, el último regalo!";
+      } else {
+        statusTitle.textContent = "Aún faltan 2 regalos más por descubrir";
+      }
+
+      notesBox.innerHTML = "";
+      [1, 2].forEach((id) => {
+        if (gifts[id].unlocked) {
+          const pill = document.createElement("div");
+          pill.className = "gift-note-pill";
+          pill.textContent = `Regalo ${id}: ${gifts[id].reward}`;
+          notesBox.appendChild(pill);
+        }
+      });
+      notesBox.classList.toggle("hidden", !done1 && !done2);
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function openGiftModal(giftId) {
+      const gift = gifts[giftId];
+      if (!gift) return;
+
+      badgeEl.textContent = gift.badge;
+      questionEl.textContent = gift.question;
+      if (gift.clue) {
+        clueEl.textContent = gift.clue;
+        clueEl.classList.remove("hidden");
+      } else {
+        clueEl.classList.add("hidden");
+      }
+
+      inputsContainer.innerHTML = "";
+      feedbackEl.textContent = "";
+      feedbackEl.className = "security-feedback";
+      rewardEl.textContent = "";
+      rewardEl.classList.add("hidden");
+
+      const allSlots = [];
+      const rowEls = [];
+      const expectedFull = gift.parts
+        .filter((p) => p.type === "slots")
+        .map((p) => p.answer)
+        .join("");
+
+      gift.parts.forEach((part) => {
+        if (part.type === "fixed") {
+          const span = document.createElement("span");
+          span.className = "gift-fixed-connector";
+          span.textContent = part.text;
+          inputsContainer.appendChild(span);
+          return;
+        }
+
+        const row = document.createElement("div");
+        row.className = "gift-slots-row";
+        rowEls.push(row);
+
+        part.answer.split("").forEach((ch, letterIdx) => {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.maxLength = 1;
+          input.className = "letter-slot";
+          input.autocomplete = "off";
+          input.autocapitalize = "characters";
+          input.setAttribute("aria-label", `Letra ${allSlots.length + 1}`);
+          if (gift.unlocked) {
+            input.value = ch;
+            input.classList.add("filled", "valid");
+            input.disabled = true;
+          }
+          row.appendChild(input);
+          allSlots.push(input);
+        });
+
+        inputsContainer.appendChild(row);
+      });
+
+      if (gift.unlocked) {
+        feedbackEl.textContent = "✓ ¡Correcto!";
+        feedbackEl.className = "security-feedback is-valid";
+        rewardEl.textContent = gift.reward;
+        rewardEl.classList.remove("hidden");
+      } else {
+        let locked = false;
+
+        function checkAnswer() {
+          const typed = allSlots.map((s) => normalizeLetters(s.value)).join("");
+          if (typed.length < expectedFull.length || locked) return;
+
+          if (typed === expectedFull) {
+            locked = true;
+            gift.unlocked = true;
+            allSlots.forEach((s) => {
+              s.classList.remove("invalid");
+              s.classList.add("valid");
+              s.disabled = true;
+            });
+            feedbackEl.textContent = "✓ ¡Correcto!";
+            feedbackEl.className = "security-feedback is-valid";
+            rewardEl.textContent = gift.reward;
+            rewardEl.classList.remove("hidden");
+
+            if (giftId === 2) {
+              playConfettiSound();
+              launchConfetti();
+            } else {
+              playUnlockSound();
+            }
+            updateSummary();
+          } else {
+            allSlots.forEach((s) => s.classList.add("invalid"));
+            rowEls.forEach((r) => r.classList.add("shake"));
+            feedbackEl.textContent = "Mmm... intenta de nuevo";
+            feedbackEl.className = "security-feedback is-error";
+
+            setTimeout(() => {
+              rowEls.forEach((r) => r.classList.remove("shake"));
+              allSlots.forEach((s) => {
+                s.value = "";
+                s.classList.remove("filled", "invalid");
+              });
+              feedbackEl.textContent = "";
+              feedbackEl.className = "security-feedback";
+              allSlots[0].focus();
+            }, 850);
+          }
+        }
+
+        allSlots.forEach((slot, idx) => {
+          slot.addEventListener("input", (e) => {
+            if (locked) return;
+            const clean = normalizeLetters(e.target.value);
+            e.target.value = clean.slice(0, 1);
+            e.target.classList.toggle("filled", Boolean(e.target.value));
+            if (e.target.value && idx < allSlots.length - 1) {
+              allSlots[idx + 1].focus();
+            }
+            checkAnswer();
+          });
+
+          slot.addEventListener("keydown", (e) => {
+            if (locked) return;
+            if (e.key === "Backspace" && !slot.value && idx > 0) {
+              allSlots[idx - 1].focus();
+              allSlots[idx - 1].value = "";
+              allSlots[idx - 1].classList.remove("filled");
+            }
+          });
+        });
+
+        setTimeout(() => allSlots[0]?.focus(), 120);
+      }
+
+      modal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    btn1.addEventListener("click", () => openGiftModal(1));
+    btn2.addEventListener("click", () => openGiftModal(2));
+    closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    updateSummary();
+  }
+
   // ==================== ARRANQUE ====================
   hydrateContent();
   initSecurityGate();
@@ -1182,4 +1420,5 @@
   initEnvelopeLetter();
   initAlbum();
   initVoiceNote();
+  initGiftsHunt();
 })();

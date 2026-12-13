@@ -289,12 +289,49 @@
         </div>
       </section>
 
-      <!-- Pie discreto con acceso al personalizador -->
-      <footer class="app-footer">
-        <a href="editor.html" class="customize-link">Personalizar regalo / Crear QR</a>
-      </footer>
+      <!-- 6. Aún faltan 2 regalos más por descubrir -->
+      <section id="gifts-section" class="gifts-section reveal" aria-label="Regalos por descubrir">
+        <p class="gifts-eyebrow">Sorpresa final</p>
+        <h3 id="gifts-status-title" class="gifts-status-title">Aún faltan 2 regalos más por descubrir</h3>
+
+        <div class="gifts-grid">
+          <button id="gift-btn-1" class="gift-box-btn" type="button" data-gift="1">
+            <span class="gift-emoji" aria-hidden="true">🎁</span>
+            <span class="gift-label">Regalo 1</span>
+            <span id="gift-hint-1" class="gift-sub">Toca para abrir</span>
+          </button>
+
+          <button id="gift-btn-2" class="gift-box-btn" type="button" data-gift="2">
+            <span class="gift-emoji" aria-hidden="true">🎁</span>
+            <span class="gift-label">Regalo 2</span>
+            <span id="gift-hint-2" class="gift-sub">Toca para abrir</span>
+          </button>
+        </div>
+
+        <div id="gift-unlocked-notes" class="gift-unlocked-notes hidden" aria-live="polite"></div>
+      </section>
     </section>
   </main>
+
+  <!-- Modal de Anillo de Seguridad para los 2 Regalos -->
+  <div id="gift-modal" class="gift-modal hidden" role="dialog" aria-modal="true" aria-label="Desbloquear regalo">
+    <div class="gift-modal-card">
+      <button id="gift-modal-close" class="gift-modal-close" type="button" aria-label="Cerrar">×</button>
+      <div class="security-ring" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="security-icon">
+          <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2Zm-7-3a2 2 0 0 1 4 0v3h-4V7Zm3 9.73V18a1 1 0 0 1-2 0v-1.27a1.5 1.5 0 1 1 2 0Z" />
+        </svg>
+      </div>
+      <p id="gift-modal-badge" class="security-badge">Anillo de seguridad</p>
+      <h4 id="gift-modal-question" class="gift-modal-question"></h4>
+      <p id="gift-modal-clue" class="gift-modal-clue hidden"></p>
+
+      <div id="gift-modal-inputs" class="gift-modal-inputs"></div>
+
+      <p id="gift-modal-feedback" class="security-feedback" aria-live="polite"></p>
+      <div id="gift-modal-reward" class="gift-modal-reward hidden"></div>
+    </div>
+  </div>
 
   <!-- Visor Lightbox para fotos y videos del álbum -->
   <div id="media-lightbox" class="media-lightbox hidden" role="dialog" aria-modal="true" aria-label="Visor de recuerdos">
