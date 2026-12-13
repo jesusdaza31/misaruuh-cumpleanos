@@ -1111,7 +1111,7 @@
       } else {
         slots.forEach((s) => s.classList.add("invalid"));
         slotsWrap.classList.add("shake");
-        feedback.textContent = "Mmm... intenta de nuevo 🖤";
+        feedback.textContent = "Mmm... intenta de nuevo";
         feedback.className = "security-feedback is-error";
 
         setTimeout(() => {
@@ -1170,7 +1170,35 @@
       });
     });
 
-    setTimeout(() => slots[0].focus(), 200);
+    setTimeout(() => {
+      if (!gate.classList.contains("hidden")) slots[0].focus();
+    }, 200);
+  }
+
+  // ==================== PANTALLA -1: REGALO DE BIENVENIDA ====================
+  function initWelcomeGift() {
+    const welcome = document.getElementById("welcome-gift-screen");
+    const openBtn = document.getElementById("open-gift-btn");
+    const msgEl = document.getElementById("welcome-gift-msg");
+    const gate = document.getElementById("security-gate");
+    const firstSlot = document.querySelector("#security-slots .letter-slot");
+
+    if (!welcome || !openBtn || !gate) return;
+
+    openBtn.addEventListener("click", () => {
+      openBtn.disabled = true;
+      playUnlockSound();
+      msgEl.textContent = "No te apresures, primero te pondremos a prueba";
+
+      setTimeout(() => {
+        welcome.classList.add("fade-out");
+        setTimeout(() => {
+          welcome.classList.add("hidden");
+          gate.classList.remove("hidden");
+          firstSlot?.focus();
+        }, 480);
+      }, 1650);
+    });
   }
 
   // ==================== BÚSQUEDA DE LOS 2 REGALOS ====================
@@ -1219,7 +1247,7 @@
           { type: "fixed", text: "DE LA" },
           { type: "slots", answer: "ALEGRIA" }
         ],
-        reward: "¡Felicidades! Tu último regalo está en el arbolito de Navidad. 🎄🎁",
+        reward: "¡Felicidades! Tu último regalo está en el arbolito de Navidad.",
         unlocked: false
       }
     };
@@ -1238,7 +1266,7 @@
       }
 
       if (done1 && done2) {
-        statusTitle.textContent = "¡Descubriste todos tus regalos! 🎄🎁";
+        statusTitle.textContent = "¡Descubriste todos tus regalos!";
       } else if (done1 || done2) {
         statusTitle.textContent = "¡Vamos, el último regalo!";
       } else {
@@ -1413,6 +1441,7 @@
 
   // ==================== ARRANQUE ====================
   hydrateContent();
+  initWelcomeGift();
   initSecurityGate();
   initCandlesIntro();
   initPhotoCarousel();

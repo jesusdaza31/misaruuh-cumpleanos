@@ -16,10 +16,32 @@
   <!-- Canvas para explosión de confeti -->
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
+  <!-- ==================== TRANSICIÓN PANTALLA COMPLETA "POR SIEMPREEE" ==================== -->
+  <section id="forever-transition" class="forever-transition hidden" aria-hidden="true">
+    <p class="forever-text">Por siempreee</p>
+  </section>
+
   <!-- Contenedor principal estilo móvil centrado -->
   <main class="app-shell">
+    <!-- ==================== PANTALLA -1: REGALO DE BIENVENIDA ==================== -->
+    <section id="welcome-gift-screen" class="welcome-gift-screen" aria-label="Regalo sorpresa">
+      <div class="welcome-gift-card">
+        <div class="welcome-gift-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 64 64" class="gift-svg-hero">
+            <rect x="10" y="26" width="44" height="30" rx="4" fill="#fffdf9" stroke="#a35638" stroke-width="2.5" />
+            <rect x="6" y="18" width="52" height="10" rx="3" fill="#f5ebe1" stroke="#a35638" stroke-width="2.5" />
+            <path d="M32 18v38" stroke="#a35638" stroke-width="3" />
+            <path d="M32 18c-5-8-14-9-15-3-1 5 7 6 15 3Zm0 0c5-8 14-9 15-3 1 5-7 6-15 3Z" fill="#c9973e" stroke="#a35638" stroke-width="2" />
+          </svg>
+        </div>
+        <h1 class="welcome-gift-title">Tienes un regalo esperando</h1>
+        <button id="open-gift-btn" class="open-gift-btn" type="button">Abrir regalo</button>
+        <p id="welcome-gift-msg" class="welcome-gift-msg" aria-live="polite"></p>
+      </div>
+    </section>
+
     <!-- ==================== PANTALLA 0: ANILLO DE SEGURIDAD ==================== -->
-    <section id="security-gate" class="security-gate" aria-label="Pregunta de seguridad">
+    <section id="security-gate" class="security-gate hidden" aria-label="Pregunta de seguridad">
       <div class="security-card">
         <div class="security-ring" aria-hidden="true">
           <svg viewBox="0 0 24 24" class="security-icon">
@@ -39,11 +61,6 @@
 
         <p id="security-feedback" class="security-feedback" aria-live="polite"></p>
       </div>
-    </section>
-
-    <!-- ==================== TRANSICIÓN "POR SIEMPREEE" ==================== -->
-    <section id="forever-transition" class="forever-transition hidden" aria-hidden="true">
-      <p class="forever-text">Por siempreee</p>
     </section>
 
     <!-- ==================== PANTALLA 1: VELAS Y CORAZÓN ==================== -->
@@ -232,9 +249,18 @@
 
         <!-- Selector de modo de exploración -->
         <div class="album-modes" id="album-modes" role="tablist" aria-label="Modo de exploración del álbum">
-          <button type="button" class="album-mode-btn active" data-mode="deck">🃏 Baraja</button>
-          <button type="button" class="album-mode-btn" data-mode="chapters">📖 Capítulos</button>
-          <button type="button" class="album-mode-btn" data-mode="grid">🎞️ Mosaico</button>
+          <button type="button" class="album-mode-btn active" data-mode="deck">
+            <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7v11a2 2 0 0 0 2 2h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Baraja</span>
+          </button>
+          <button type="button" class="album-mode-btn" data-mode="chapters">
+            <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5Zm16 0A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2V5.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span>Capítulos</span>
+          </button>
+          <button type="button" class="album-mode-btn" data-mode="grid">
+            <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span>Mosaico</span>
+          </button>
         </div>
 
         <!-- MODO 1: Baraja Polaroid interactiva (deslizar / explorar / sorpresa) -->
@@ -245,7 +271,10 @@
           <p class="deck-hint">Desliza la foto o toca para verla en grande</p>
           <div class="deck-controls">
             <button type="button" id="deck-prev-btn" class="deck-btn" aria-label="Recuerdo anterior">←</button>
-            <button type="button" id="deck-surprise-btn" class="deck-btn deck-btn-surprise">✨ Sorpresa</button>
+            <button type="button" id="deck-surprise-btn" class="deck-btn deck-btn-surprise">
+              <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" fill="currentColor"/></svg>
+              <span>Sorpresa</span>
+            </button>
             <button type="button" id="deck-next-btn" class="deck-btn" aria-label="Siguiente recuerdo">→</button>
           </div>
         </div>
@@ -296,13 +325,23 @@
 
         <div class="gifts-grid">
           <button id="gift-btn-1" class="gift-box-btn" type="button" data-gift="1">
-            <span class="gift-emoji" aria-hidden="true">🎁</span>
+            <svg viewBox="0 0 48 48" class="gift-svg-btn" aria-hidden="true">
+              <rect x="8" y="20" width="32" height="22" rx="3" fill="#fffdf9" stroke="currentColor" stroke-width="2.2" />
+              <rect x="5" y="14" width="38" height="7" rx="2" fill="#f5ebe1" stroke="currentColor" stroke-width="2.2" />
+              <path d="M24 14v28" stroke="currentColor" stroke-width="2.2" />
+              <path d="M24 14c-4-6-10-6-11-2-1 4 5 5 11 2Zm0 0c4-6 10-6 11-2 1 4-5 5-11 2Z" fill="#c9973e" stroke="currentColor" stroke-width="1.8" />
+            </svg>
             <span class="gift-label">Regalo 1</span>
             <span id="gift-hint-1" class="gift-sub">Toca para abrir</span>
           </button>
 
           <button id="gift-btn-2" class="gift-box-btn" type="button" data-gift="2">
-            <span class="gift-emoji" aria-hidden="true">🎁</span>
+            <svg viewBox="0 0 48 48" class="gift-svg-btn" aria-hidden="true">
+              <rect x="8" y="20" width="32" height="22" rx="3" fill="#fffdf9" stroke="currentColor" stroke-width="2.2" />
+              <rect x="5" y="14" width="38" height="7" rx="2" fill="#f5ebe1" stroke="currentColor" stroke-width="2.2" />
+              <path d="M24 14v28" stroke="currentColor" stroke-width="2.2" />
+              <path d="M24 14c-4-6-10-6-11-2-1 4 5 5 11 2Zm0 0c4-6 10-6 11-2 1 4-5 5-11 2Z" fill="#c9973e" stroke="currentColor" stroke-width="1.8" />
+            </svg>
             <span class="gift-label">Regalo 2</span>
             <span id="gift-hint-2" class="gift-sub">Toca para abrir</span>
           </button>
