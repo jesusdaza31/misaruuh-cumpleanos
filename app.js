@@ -137,6 +137,122 @@
     requestAnimationFrame(tick);
   }
 
+  // ==================== EFECTOS DE SONIDO (WEB AUDIO) ====================
+  let sharedAudioCtx = null;
+
+  function getAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+      sharedAudioCtx = new AudioCtx();
+    }
+    if (sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+    return sharedAudioCtx;
+  }
+
+  function playNoiseBurst(ctx, duration, filterFreq, gainPeak, startOffset = 0) {
+    const sampleRate = ctx.sampleRate;
+    const frameCount = Math.floor(sampleRate * duration);
+    const buffer = ctx.createBuffer(1, frameCount, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < frameCount; i += 1) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (frameCount * 0.35));
+    }
+
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(filterFreq, ctx.currentTime + startOffset);
+    filter.Q.setValueAtTime(1.2, ctx.currentTime + startOffset);
+
+    const gain = ctx.createGain();
+    const startTime = ctx.currentTime + startOffset;
+    gain.gain.setValueAtTime(gainPeak, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(startTime);
+  }
+
+  function playCandleSound(candleIndex) {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      // Chispa suave de encendido + nota ascendente cálida
+      playNoiseBurst(ctx, 0.08, 2200, 0.07);
+
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+      const freq = scale[candleIndex % scale.length];
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.4);
+    } catch (_err) {
+      // Ignorar si el navegador bloquea audio
+    }
+  }
+
+  function playConfettiSound() {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+
+      // Estallido de confeti ("pop!")
+      playNoiseBurst(ctx, 0.16, 1400, 0.22);
+
+      const popOsc = ctx.createOscillator();
+      const popGain = ctx.createGain();
+      popOsc.type = "sine";
+      popOsc.frequency.setValueAtTime(190, now);
+      popOsc.frequency.exponentialRampToValueAtTime(55, now + 0.11);
+      popGain.gain.setValueAtTime(0.24, now);
+      popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      popOsc.connect(popGain);
+      popGain.connect(ctx.destination);
+      popOsc.start(now);
+      popOsc.stop(now + 0.13);
+
+      // Arpegio festivo brillante
+      const fanfare = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+      fanfare.forEach((freq, idx) => {
+        const start = now + 0.04 + idx * 0.065;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.16, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.58);
+      });
+    } catch (_err) {
+      // Ignorar si el navegador bloquea audio
+    }
+  }
+
   // ==================== PANTALLA 1: 6 VELAS Y CORAZÓN ====================
   function initCandlesIntro() {
     const TOTAL_CANDLES = 6;
@@ -179,13 +295,15 @@
 
       if (litCount < TOTAL_CANDLES) {
         candleEls[litCount].classList.add("lit");
+        playCandleSound(litCount);
         litCount += 1;
         promptEl.textContent = prompts[litCount] || prompts[prompts.length - 1];
         return;
       }
 
-      // 7.º toque: explosión de confeti y transición a la experiencia
+      // 7.º toque: explosión de confeti con sonido y transición a la experiencia
       heartBtn.disabled = true;
+      playConfettiSound();
       launchConfetti();
       introScreen.classList.add("fade-out");
 
