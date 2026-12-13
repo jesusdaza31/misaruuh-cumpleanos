@@ -22,10 +22,8 @@ window.BIRTHDAY_CONFIG = {
 
   photos: [
     "assets/album/foto-01.jpeg",
-    "assets/album/foto-06.jpeg",
-    "assets/album/foto-11.jpeg",
     "assets/album/foto-20.jpeg",
-    "assets/album/foto-30.jpeg"
+    "assets/album/foto-09.jpeg"
   ],
 
   song: {
