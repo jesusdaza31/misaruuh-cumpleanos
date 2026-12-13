@@ -1147,7 +1147,13 @@ body {
   background: #eadfd3;
 }
 
-.final-photo-frame img {
+.final-photo-frame.is-video {
+  aspect-ratio: 3 / 4;
+  background: #000000;
+}
+
+.final-photo-frame img,
+.final-photo-frame video {
   width: 100%;
   height: 100%;
   object-fit: cover;

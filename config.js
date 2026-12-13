@@ -106,14 +106,14 @@ window.BIRTHDAY_CONFIG = {
     { type: "image", src: "assets/album/foto-37.jpeg" },
     { type: "image", src: "assets/album/foto-38.jpeg" },
     { type: "image", src: "assets/album/foto-39.jpeg" },
-    { type: "video", src: "assets/album/video-08.mp4" },
+    { type: "image", src: "assets/album/foto-42.jpeg" },
     { type: "image", src: "assets/album/foto-40.jpeg" },
-    { type: "image", src: "assets/album/foto-41.jpeg" },
-    { type: "image", src: "assets/album/foto-42.jpeg" }
+    { type: "image", src: "assets/album/foto-41.jpeg" }
   ],
 
   finalSection: {
-    photo: "assets/album/foto-42.jpeg",
+    video: "assets/album/video-08.mp4",
+    photo: "",
     phrase: "Que Dios te bendiga y te proteja siempre, y que siempre seas esa niña feliz que eres.",
     // Deja "" para ocultar la nota de voz, usa "demo" para probar el reproductor,
     // o pon la ruta/URL de tu archivo de audio (.mp3, .wav, .m4a, .ogg).

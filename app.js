@@ -73,9 +73,19 @@
     document.getElementById("letter-closing").textContent = config.letter?.closing || "";
     document.getElementById("toast-text").textContent = config.toast?.text || "";
 
+    const finalFrame = document.getElementById("final-media-frame");
+    const finalVideo = document.getElementById("final-video");
     const finalImg = document.getElementById("final-photo");
-    if (config.finalSection?.photo) {
+    if (config.finalSection?.video) {
+      finalFrame?.classList.add("is-video");
+      finalVideo.src = config.finalSection.video;
+      finalVideo.classList.remove("hidden");
+      finalImg.classList.add("hidden");
+    } else if (config.finalSection?.photo) {
+      finalFrame?.classList.remove("is-video");
       finalImg.src = config.finalSection.photo;
+      finalImg.classList.remove("hidden");
+      finalVideo?.classList.add("hidden");
     }
     document.getElementById("final-phrase").textContent = config.finalSection?.phrase || "";
   }
