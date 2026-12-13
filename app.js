@@ -627,36 +627,27 @@
     });
   }
 
-  // ==================== ÁLBUM DE MOMENTOS & LIGHTBOX ====================
+  // ==================== ÁLBUM DE MOMENTOS POR CAPÍTULOS ====================
   function initAlbum() {
     const section = document.getElementById("album-section");
-    const grid = document.getElementById("album-grid");
-    const filtersEl = document.getElementById("album-filters");
+    const chaptersEl = document.getElementById("album-chapters");
     const items = Array.isArray(config.album) ? config.album : [];
 
-    if (!section || !grid || items.length === 0) {
+    if (!section || !chaptersEl || items.length === 0) {
       if (section) section.classList.add("hidden");
       return;
     }
 
     document.getElementById("album-title").textContent = config.albumTitle || "Álbum de Momentos";
     document.getElementById("album-subtitle").textContent =
-      config.albumSubtitle || "Explora tus recuerdos a tu ritmo";
-
-    const imageCount = items.filter((i) => i.type === "image").length;
-    const videoCount = items.filter((i) => i.type === "video").length;
-    const filterButtons = filtersEl.querySelectorAll(".album-filter-btn");
-    filterButtons.forEach((btn) => {
-      if (btn.dataset.filter === "all") btn.textContent = `Todos (${items.length})`;
-      if (btn.dataset.filter === "image") btn.textContent = `Fotos (${imageCount})`;
-      if (btn.dataset.filter === "video") btn.textContent = `Videos (${videoCount})`;
-    });
+      config.albumSubtitle || "Toca cada capítulo para descubrir tus recuerdos";
 
     // Progreso de recuerdos descubiertos
-    const discovered = new Set([0]);
+    const discovered = new Set();
     const progressTextEl = document.getElementById("album-progress-text");
     const progressPctEl = document.getElementById("album-progress-pct");
     const progressFillEl = document.getElementById("album-progress-fill");
+    progressTextEl.textContent = `Has descubierto 0 de ${items.length} recuerdos`;
 
     function markDiscovered(globalIndex) {
       if (globalIndex < 0 || globalIndex >= items.length) return;
@@ -787,26 +778,81 @@
       return card;
     }
 
-    // ==================== MOSAICO POLAROID ====================
-    function renderGrid(filter) {
-      const filtered = filter === "all" ? items : items.filter((item) => item.type === filter);
-      grid.innerHTML = "";
+    // ==================== CAPÍTULOS DESPLEGABLES (CERRADOS POR DEFECTO) ====================
+    const photosOnly = items.filter((i) => i.type === "image");
+    const videosOnly = items.filter((i) => i.type === "video");
+    const third = Math.ceil(photosOnly.length / 3);
 
-      filtered.forEach((item, idx) => {
-        const label = item.type === "video" ? `Video #${idx + 1}` : `Momento #${idx + 1}`;
-        grid.appendChild(createPolaroidThumb(item, label, () => openLightbox(filtered, idx)));
-      });
-    }
+    const chapters = [
+      { title: "Capítulo I · Primeros Momentos", list: photosOnly.slice(0, third) },
+      { title: "Capítulo II · Risas & Complicidad", list: photosOnly.slice(third, third * 2) },
+      { title: "Capítulo III · Videos Inolvidables", list: videosOnly },
+      { title: "Capítulo IV · Instantes que Atesoro", list: photosOnly.slice(third * 2) }
+    ].filter((c) => c.list.length > 0);
 
-    filterButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        filterButtons.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        renderGrid(btn.dataset.filter);
+    chaptersEl.innerHTML = "";
+    chapters.forEach((chap) => {
+      const card = document.createElement("div");
+      card.className = "chapter-card";
+
+      const headerBtn = document.createElement("button");
+      headerBtn.type = "button";
+      headerBtn.className = "chapter-header-btn";
+      headerBtn.setAttribute("aria-expanded", "false");
+
+      const thumb = document.createElement("div");
+      thumb.className = "chapter-thumb";
+      const firstItem = chap.list[0];
+      if (firstItem.type === "video") {
+        const v = document.createElement("video");
+        v.src = firstItem.src;
+        v.muted = true;
+        v.preload = "metadata";
+        thumb.appendChild(v);
+      } else {
+        const im = document.createElement("img");
+        im.src = firstItem.src;
+        im.alt = chap.title;
+        thumb.appendChild(im);
+      }
+
+      const info = document.createElement("div");
+      info.className = "chapter-info";
+      info.innerHTML = `
+        <h4 class="chapter-title">${chap.title}</h4>
+        <p class="chapter-meta">${chap.list.length} recuerdos · Toca para abrir</p>
+      `;
+
+      const chevron = document.createElement("span");
+      chevron.className = "chapter-chevron";
+      chevron.innerHTML = `<svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+      headerBtn.appendChild(thumb);
+      headerBtn.appendChild(info);
+      headerBtn.appendChild(chevron);
+
+      const body = document.createElement("div");
+      body.className = "chapter-body hidden";
+      let populated = false;
+
+      headerBtn.addEventListener("click", () => {
+        const willOpen = body.classList.contains("hidden");
+        if (willOpen && !populated) {
+          populated = true;
+          chap.list.forEach((item, idx) => {
+            const label = item.type === "video" ? `Video #${idx + 1}` : `Momento #${idx + 1}`;
+            body.appendChild(createPolaroidThumb(item, label, () => openLightbox(chap.list, idx)));
+          });
+        }
+        body.classList.toggle("hidden", !willOpen);
+        card.classList.toggle("open", willOpen);
+        headerBtn.setAttribute("aria-expanded", String(willOpen));
       });
+
+      card.appendChild(headerBtn);
+      card.appendChild(body);
+      chaptersEl.appendChild(card);
     });
-
-    renderGrid("all");
   }
 
   // ==================== ANIMACIONES DE ENTRADA AL HACER SCROLL ====================

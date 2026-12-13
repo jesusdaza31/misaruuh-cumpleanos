@@ -239,24 +239,17 @@
         <!-- Barra de progreso de exploración -->
         <div class="album-progress-wrap" aria-live="polite">
           <div class="album-progress-top">
-            <span id="album-progress-text">Has descubierto 1 de 50 recuerdos</span>
-            <span id="album-progress-pct">2%</span>
+            <span id="album-progress-text">Has descubierto 0 de 49 recuerdos</span>
+            <span id="album-progress-pct">0%</span>
           </div>
           <div class="album-progress-track">
-            <div id="album-progress-fill" class="album-progress-fill" style="width: 2%"></div>
+            <div id="album-progress-fill" class="album-progress-fill" style="width: 0%"></div>
           </div>
         </div>
 
-        <!-- Mosaico Polaroid con filtros -->
-        <div id="album-view-grid" class="album-view-grid">
-          <div class="album-filters" id="album-filters" role="tablist" aria-label="Filtrar recuerdos">
-            <button type="button" class="album-filter-btn active" data-filter="all">Todos</button>
-            <button type="button" class="album-filter-btn" data-filter="image">Fotos</button>
-            <button type="button" class="album-filter-btn" data-filter="video">Videos</button>
-          </div>
-          <div id="album-grid" class="album-grid">
-            <!-- Tarjetas generadas por app.js -->
-          </div>
+        <!-- Capítulos desplegables (todos cerrados por defecto) -->
+        <div id="album-chapters" class="album-view-chapters">
+          <!-- Capítulos generados por app.js -->
         </div>
       </section>
 
