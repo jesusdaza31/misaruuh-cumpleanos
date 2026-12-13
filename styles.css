@@ -84,6 +84,187 @@ body {
   }
 }
 
+/* ==================== PANTALLA 0: ANILLO DE SEGURIDAD ==================== */
+.security-gate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 24px;
+  text-align: center;
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+@media (min-width: 520px) {
+  .security-gate {
+    min-height: calc(100vh - 48px);
+  }
+}
+
+.security-gate.fade-out {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.security-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.security-ring {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #f5ebe1;
+  border: 1.5px solid rgba(163, 86, 56, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(46, 37, 32, 0.08);
+}
+
+.security-icon {
+  width: 26px;
+  height: 26px;
+  fill: var(--accent);
+}
+
+.security-badge {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.security-question {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--text-main);
+  max-width: 300px;
+}
+
+.security-slots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.security-slots.shake {
+  animation: slotShake 0.42s ease;
+}
+
+@keyframes slotShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.letter-slot {
+  width: 48px;
+  height: 58px;
+  border-radius: 12px;
+  border: 2px solid rgba(163, 86, 56, 0.26);
+  background: #ffffff;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 1.45rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  outline: none;
+  box-shadow: 0 6px 14px rgba(46, 37, 32, 0.06);
+  transition: border-color 0.2s ease, transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.letter-slot:focus {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.letter-slot.filled {
+  border-color: var(--accent);
+  background: #fdf6ef;
+}
+
+.letter-slot.valid {
+  border-color: #2f7d4c;
+  background: #edf7f0;
+  color: #215e38;
+}
+
+.letter-slot.invalid {
+  border-color: #b43c3c;
+  background: #fdf0f0;
+  color: #9c2b2b;
+}
+
+.security-feedback {
+  margin: 4px 0 0;
+  min-height: 26px;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.security-feedback.is-valid {
+  color: #2f7d4c;
+}
+
+.security-feedback.is-error {
+  color: #b43c3c;
+}
+
+/* ==================== TRANSICIÓN "POR SIEMPREEE" ==================== */
+.forever-transition {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: #080808;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.75s ease;
+}
+
+.forever-transition.is-visible {
+  opacity: 1;
+}
+
+.forever-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 2.75rem;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s;
+}
+
+.forever-transition.is-visible .forever-text {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 /* ==================== PANTALLA 1: VELAS Y CORAZÓN ==================== */
 .intro-screen {
   min-height: 100vh;
@@ -92,7 +273,12 @@ body {
   justify-content: center;
   padding: 36px 24px;
   text-align: center;
-  transition: opacity 0.65s ease, transform 0.65s ease;
+  transition: opacity 0.85s ease, transform 0.85s ease;
+}
+
+.intro-screen.fade-in-start {
+  opacity: 0;
+  transform: translateY(8px);
 }
 
 @media (min-width: 520px) {

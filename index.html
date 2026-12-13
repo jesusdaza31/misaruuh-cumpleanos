@@ -18,8 +18,36 @@
 
   <!-- Contenedor principal estilo móvil centrado -->
   <main class="app-shell">
+    <!-- ==================== PANTALLA 0: ANILLO DE SEGURIDAD ==================== -->
+    <section id="security-gate" class="security-gate" aria-label="Pregunta de seguridad">
+      <div class="security-card">
+        <div class="security-ring" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="security-icon">
+            <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2Zm-7-3a2 2 0 0 1 4 0v3h-4V7Zm3 9.73V18a1 1 0 0 1-2 0v-1.27a1.5 1.5 0 1 1 2 0Z" />
+          </svg>
+        </div>
+        <p class="security-badge">Anillo de seguridad</p>
+        <h1 class="security-question">El mejor color del mundo...</h1>
+
+        <div id="security-slots" class="security-slots" role="group" aria-label="Escribe la respuesta letra por letra">
+          <input type="text" maxlength="1" class="letter-slot" inputmode="text" autocomplete="off" autocapitalize="characters" aria-label="Letra 1" />
+          <input type="text" maxlength="1" class="letter-slot" inputmode="text" autocomplete="off" autocapitalize="characters" aria-label="Letra 2" />
+          <input type="text" maxlength="1" class="letter-slot" inputmode="text" autocomplete="off" autocapitalize="characters" aria-label="Letra 3" />
+          <input type="text" maxlength="1" class="letter-slot" inputmode="text" autocomplete="off" autocapitalize="characters" aria-label="Letra 4" />
+          <input type="text" maxlength="1" class="letter-slot" inputmode="text" autocomplete="off" autocapitalize="characters" aria-label="Letra 5" />
+        </div>
+
+        <p id="security-feedback" class="security-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ==================== TRANSICIÓN "POR SIEMPREEE" ==================== -->
+    <section id="forever-transition" class="forever-transition hidden" aria-hidden="true">
+      <p class="forever-text">Por siempreee</p>
+    </section>
+
     <!-- ==================== PANTALLA 1: VELAS Y CORAZÓN ==================== -->
-    <section id="intro-screen" class="intro-screen" aria-label="Enciende las velas de cumpleaños">
+    <section id="intro-screen" class="intro-screen hidden" aria-label="Enciende las velas de cumpleaños">
       <div class="intro-content">
         <h1 id="intro-recipient" class="recipient-title">saruuuh</h1>
 

@@ -1033,8 +1033,149 @@
     items.forEach((el) => observer.observe(el));
   }
 
+  // ==================== PANTALLA 0: ANILLO DE SEGURIDAD ====================
+  function playUnlockSound() {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [659.25, 987.77].forEach((freq, idx) => {
+        const start = now + idx * 0.09;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.15, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.38);
+      });
+    } catch (_err) {}
+  }
+
+  function initSecurityGate() {
+    const gate = document.getElementById("security-gate");
+    const slotsWrap = document.getElementById("security-slots");
+    const slots = Array.from(document.querySelectorAll("#security-slots .letter-slot"));
+    const feedback = document.getElementById("security-feedback");
+    const foreverScreen = document.getElementById("forever-transition");
+    const introScreen = document.getElementById("intro-screen");
+
+    if (!gate || slots.length === 0) return;
+
+    const ANSWER = "NEGRO";
+    let locked = false;
+
+    function checkWord() {
+      const word = slots.map((s) => s.value.trim().toUpperCase()).join("");
+      if (word.length < ANSWER.length || locked) return;
+
+      if (word === ANSWER) {
+        locked = true;
+        slots.forEach((s) => {
+          s.classList.remove("invalid");
+          s.classList.add("valid");
+          s.disabled = true;
+        });
+        feedback.textContent = "✓ ¡Correcto!";
+        feedback.className = "security-feedback is-valid";
+        playUnlockSound();
+
+        // 1. Mostrar pantalla negra con "Por siempreee"
+        setTimeout(() => {
+          gate.classList.add("fade-out");
+          foreverScreen.classList.remove("hidden");
+          requestAnimationFrame(() => {
+            foreverScreen.classList.add("is-visible");
+          });
+        }, 700);
+
+        // 2. Transición suave hacia las velitas
+        setTimeout(() => {
+          gate.classList.add("hidden");
+          introScreen.classList.add("fade-in-start");
+          introScreen.classList.remove("hidden");
+          foreverScreen.classList.remove("is-visible");
+
+          requestAnimationFrame(() => {
+            introScreen.classList.remove("fade-in-start");
+          });
+
+          setTimeout(() => {
+            foreverScreen.classList.add("hidden");
+          }, 800);
+        }, 2800);
+      } else {
+        slots.forEach((s) => s.classList.add("invalid"));
+        slotsWrap.classList.add("shake");
+        feedback.textContent = "Mmm... intenta de nuevo 🖤";
+        feedback.className = "security-feedback is-error";
+
+        setTimeout(() => {
+          slotsWrap.classList.remove("shake");
+          slots.forEach((s) => {
+            s.value = "";
+            s.classList.remove("filled", "invalid");
+          });
+          feedback.textContent = "";
+          feedback.className = "security-feedback";
+          slots[0].focus();
+        }, 850);
+      }
+    }
+
+    slots.forEach((slot, idx) => {
+      slot.addEventListener("input", (e) => {
+        if (locked) return;
+        const clean = e.target.value.replace(/[^a-zA-ZñÑ]/g, "").toUpperCase();
+        e.target.value = clean.slice(0, 1);
+        e.target.classList.toggle("filled", Boolean(e.target.value));
+
+        if (e.target.value && idx < slots.length - 1) {
+          slots[idx + 1].focus();
+        }
+        checkWord();
+      });
+
+      slot.addEventListener("keydown", (e) => {
+        if (locked) return;
+        if (e.key === "Backspace" && !slot.value && idx > 0) {
+          slots[idx - 1].focus();
+          slots[idx - 1].value = "";
+          slots[idx - 1].classList.remove("filled");
+        }
+      });
+
+      slot.addEventListener("paste", (e) => {
+        if (locked) return;
+        const pasted = (e.clipboardData?.getData("text") || "")
+          .replace(/[^a-zA-ZñÑ]/g, "")
+          .toUpperCase()
+          .slice(0, slots.length);
+        if (pasted.length > 1) {
+          e.preventDefault();
+          pasted.split("").forEach((ch, i) => {
+            if (slots[i]) {
+              slots[i].value = ch;
+              slots[i].classList.add("filled");
+            }
+          });
+          const nextIdx = Math.min(pasted.length, slots.length - 1);
+          slots[nextIdx].focus();
+          checkWord();
+        }
+      });
+    });
+
+    setTimeout(() => slots[0].focus(), 200);
+  }
+
   // ==================== ARRANQUE ====================
   hydrateContent();
+  initSecurityGate();
   initCandlesIntro();
   initPhotoCarousel();
   initCassettePlayer();
