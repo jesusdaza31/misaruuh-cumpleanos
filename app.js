@@ -1077,7 +1077,7 @@
     const gifts = {
       1: {
         badge: "Regalo 1 · Anillo de seguridad",
-        question: "¿Cuál es el apodo que solo me dices tú a mí?",
+        question: "¿Cuál es el apodo que me pusiste?",
         clue: "",
         parts: [{ type: "slots", answer: "TITO" }],
         reward: "¡Felicidades! Tu regalo se encuentra en el bifét de la sala, en la parte de abajo.",
