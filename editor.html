@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personalizar Cumpleaños &amp; Generar QR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f4eee6;
+      --card: #fffdf9;
+      --text: #2e2520;
+      --muted: #6e5c52;
+      --accent: #a35638;
+      --accent-dark: #874126;
+      --border: rgba(163, 86, 56, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Quicksand", sans-serif;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 2.2rem;
+      color: var(--accent);
+    }
+
+    .actions-top {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-family: "Quicksand", sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 26px rgba(46, 37, 32, 0.06);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.5rem;
+      color: var(--text);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(46, 37, 32, 0.18);
+      background: #ffffff;
+      font-family: "Quicksand", sans-serif;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .photo-upload-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .photo-item {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      background: #faf5ef;
+    }
+
+    .photo-item img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #e9dfd3;
+    }
+
+    .photo-item input[type="file"] {
+      width: 100%;
+      font-size: 0.75rem;
+    }
+
+    .qr-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+    }
+
+    #qr-preview {
+      width: 168px;
+      height: 168px;
+      padding: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-controls {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .status-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #2e2520;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .status-toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="top-bar">
+      <h1>Editor — Edición Cumpleaños</h1>
+      <div class="actions-top">
+        <a href="index.html" class="btn btn-outline">Ver Experiencia</a>
+        <button id="save-btn" type="button" class="btn btn-primary">Guardar Cambios</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>1. Nombres y Fecha</h2>
+      <div class="grid-2">
+        <label>
+          Nombre del festejado/a
+          <input id="recipientName" type="text" />
+        </label>
+        <label>
+          Tu nombre (firma)
+          <input id="senderName" type="text" />
+        </label>
+        <label>
+          Nombres juntos (debajo de las fotos)
+          <input id="coupleTitle" type="text" />
+        </label>
+        <label>
+          Fecha especial
+          <input id="eventDate" type="text" />
+        </label>
+      </div>
+      <div style="margin-top: 14px;">
+        <label>
+          Título principal
+          <input id="headline" type="text" />
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Fotos (3 de galería + 1 final)</h2>
+      <div class="photo-upload-grid">
+        <div class="photo-item">
+          <img id="prev-0" alt="Foto 1" />
+          <input type="file" accept="image/*" data-photo-idx="0" />
+        </div>
+        <div class="photo-item">
+          <img id="prev-1" alt="Foto 2" />
+          <input type="file" accept="image/*" data-photo-idx="1" />
+        </div>
+        <div class="photo-item">
+          <img id="prev-2" alt="Foto 3" />
+          <input type="file" accept="image/*" data-photo-idx="2" />
+        </div>
+        <div class="photo-item">
+          <img id="prev-final" alt="Foto final" />
+          <input type="file" accept="image/*" id="final-photo-input" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Canción y Carta</h2>
+      <div class="grid-2">
+        <label>
+          Tipo de música
+          <select id="songType">
+            <option value="youtube">YouTube (enlace o ID)</option>
+            <option value="melody">Melodía de cumpleaños integrada</option>
+            <option value="audio">Archivo MP3 / URL directa</option>
+          </select>
+        </label>
+        <label>
+          Enlace de YouTube o URL MP3
+          <input id="songSource" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+        </label>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <label>
+          Párrafos de la carta (uno por línea)
+          <textarea id="letterParagraphs"></textarea>
+        </label>
+      </div>
+
+      <div class="grid-2" style="margin-top: 14px;">
+        <label>
+          Frase final de la carta
+          <input id="letterClosing" type="text" />
+        </label>
+        <label>
+          Frase del brindis
+          <input id="toastText" type="text" />
+        </label>
+        <label>
+          Frase de la foto final
+          <input id="finalPhrase" type="text" />
+        </label>
+        <label>
+          Nota de voz opcional
+          <select id="voiceNoteMode">
+            <option value="demo">Mostrar reproductor demo</option>
+            <option value="">Ocultar nota de voz</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Código QR &amp; Exportar</h2>
+      <div class="qr-panel">
+        <div id="qr-preview"></div>
+        <div class="qr-controls">
+          <label>
+            URL pública donde alojarás la página (para el QR)
+            <input id="qr-url" type="url" placeholder="https://tudominio.com/" />
+          </label>
+          <div class="actions-top">
+            <button id="download-qr-btn" type="button" class="btn btn-primary">Descargar QR (PNG)</button>
+            <button id="export-config-btn" type="button" class="btn btn-outline">Descargar config.js</button>
+            <button id="reset-btn" type="button" class="btn btn-outline">Restaurar ejemplo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="status-toast" class="status-toast">Cambios guardados</div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = "misaruuh_birthday_config";
+      const defaults = JSON.parse(JSON.stringify(window.BIRTHDAY_CONFIG || {}));
+      let state = defaults;
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) state = { ...defaults, ...JSON.parse(saved) };
+      } catch (_e) {}
+
+      function showToast(msg) {
+        const el = document.getElementById("status-toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function extractYoutubeId(val) {
+        const trimmed = (val || "").trim();
+        const match = trimmed.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+        return match ? match[1] : trimmed;
+      }
+
+      function fillForm() {
+        document.getElementById("recipientName").value = state.recipientName || "";
+        document.getElementById("senderName").value = state.senderName || "";
+        document.getElementById("coupleTitle").value = state.coupleTitle || "";
+        document.getElementById("eventDate").value = state.eventDate || "";
+        document.getElementById("headline").value = state.headline || "";
+
+        (state.photos || []).forEach((src, i) => {
+          const img = document.getElementById(`prev-${i}`);
+          if (img) img.src = src;
+        });
+        document.getElementById("prev-final").src = state.finalSection?.photo || "";
+
+        document.getElementById("songType").value = state.song?.type || "youtube";
+        document.getElementById("songSource").value =
+          state.song?.type === "audio" ? (state.song?.audioUrl || "") : (state.song?.youtubeId || "");
+
+        document.getElementById("letterParagraphs").value = (state.letter?.paragraphs || []).join("\n");
+        document.getElementById("letterClosing").value = state.letter?.closing || "";
+        document.getElementById("toastText").value = state.toast?.text || "";
+        document.getElementById("finalPhrase").value = state.finalSection?.phrase || "";
+        document.getElementById("voiceNoteMode").value = state.finalSection?.voiceNoteUrl ? "demo" : "";
+      }
+
+      function collectForm() {
+        const songType = document.getElementById("songType").value;
+        const songSource = document.getElementById("songSource").value.trim();
+
+        state.recipientName = document.getElementById("recipientName").value.trim() || "saruuuh";
+        state.senderName = document.getElementById("senderName").value.trim();
+        state.coupleTitle = document.getElementById("coupleTitle").value.trim() || "";
+        state.eventDate = document.getElementById("eventDate").value.trim() || "";
+        state.headline = document.getElementById("headline").value.trim() || "";
+
+        state.song = {
+          ...(state.song || {}),
+          type: songType,
+          youtubeId: songType === "youtube" ? extractYoutubeId(songSource) : (state.song?.youtubeId || ""),
+          audioUrl: songType === "audio" ? songSource : ""
+        };
+
+        state.letter = {
+          paragraphs: document.getElementById("letterParagraphs").value
+            .split("\n")
+            .map((l) => l.trim())
+            .filter(Boolean),
+          closing: document.getElementById("letterClosing").value.trim()
+        };
+
+        state.toast = { text: document.getElementById("toastText").value.trim() };
+        state.finalSection = {
+          ...(state.finalSection || {}),
+          phrase: document.getElementById("finalPhrase").value.trim(),
+          voiceNoteUrl: document.getElementById("voiceNoteMode").value
+        };
+      }
+
+      // Carga de imágenes locales comprimidas
+      function handleImageUpload(file, onDone) {
+        const reader = new FileReader();
+        reader.onload = () => onDone(reader.result);
+        reader.readAsDataURL(file);
+      }
+
+      document.querySelectorAll("[data-photo-idx]").forEach((input) => {
+        input.addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          const idx = Number(input.dataset.photoIdx);
+          if (!file) return;
+          handleImageUpload(file, (dataUrl) => {
+            state.photos = state.photos || [];
+            state.photos[idx] = dataUrl;
+            document.getElementById(`prev-${idx}`).src = dataUrl;
+          });
+        });
+      });
+
+      document.getElementById("final-photo-input").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        handleImageUpload(file, (dataUrl) => {
+          state.finalSection = state.finalSection || {};
+          state.finalSection.photo = dataUrl;
+          document.getElementById("prev-final").src = dataUrl;
+        });
+      });
+
+      document.getElementById("save-btn").addEventListener("click", () => {
+        collectForm();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        showToast("Guardado. Pulsa 'Ver Experiencia' para probarlo.");
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = JSON.parse(JSON.stringify(defaults));
+        fillForm();
+        showToast("Ejemplo restaurado.");
+      });
+
+      document.getElementById("export-config-btn").addEventListener("click", () => {
+        collectForm();
+        const content = `window.BIRTHDAY_CONFIG = ${JSON.stringify(state, null, 2)};\n`;
+        const blob = new Blob([content], { type: "application/javascript" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "config.js";
+        a.click();
+      });
+
+      // Generador de QR
+      const qrInput = document.getElementById("qr-url");
+      const qrBox = document.getElementById("qr-preview");
+      const defaultUrl = window.location.href.replace(/editor\.html.*$/, "index.html");
+      qrInput.value = defaultUrl;
+
+      function renderQR() {
+        qrBox.innerHTML = "";
+        if (typeof QRCode === "undefined") {
+          qrBox.textContent = "QR listo con conexión";
+          return;
+        }
+        new QRCode(qrBox, {
+          text: qrInput.value.trim() || defaultUrl,
+          width: 146,
+          height: 146,
+          colorDark: "#2e2520",
+          colorLight: "#ffffff"
+        });
+      }
+
+      qrInput.addEventListener("input", renderQR);
+      document.getElementById("download-qr-btn").addEventListener("click", () => {
+        const canvas = qrBox.querySelector("canvas");
+        const img = qrBox.querySelector("img");
+        const src = canvas ? canvas.toDataURL("image/png") : img?.src;
+        if (!src) return;
+        const a = document.createElement("a");
+        a.href = src;
+        a.download = "qr-cumpleanos.png";
+        a.click();
+      });
+
+      fillForm();
+      renderQR();
+    })();
+  </script>
+</body>
+</html>

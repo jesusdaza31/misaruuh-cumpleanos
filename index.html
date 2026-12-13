@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Feliz Cumpleaños — Regalo Interactivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Canvas para explosión de confeti -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Contenedor principal estilo móvil centrado -->
+  <main class="app-shell">
+    <!-- ==================== PANTALLA 1: VELAS Y CORAZÓN ==================== -->
+    <section id="intro-screen" class="intro-screen" aria-label="Enciende las velas de cumpleaños">
+      <div class="intro-content">
+        <h1 id="intro-recipient" class="recipient-title">saruuuh</h1>
+
+        <!-- 6 velas interactivas -->
+        <div id="candles-row" class="candles-row" role="img" aria-label="6 velas de cumpleaños">
+          <!-- Generadas dinámicamente por app.js -->
+        </div>
+
+        <p id="candle-prompt" class="candle-prompt">Toca el corazón</p>
+
+        <button
+          id="heart-btn"
+          class="heart-btn"
+          type="button"
+          aria-label="Tocar el corazón para encender una vela"
+        >
+          <svg viewBox="0 0 64 58" class="heart-svg" aria-hidden="true">
+            <path
+              d="M32 55.5C30.8 54.5 4 33.4 4 17.8 4 8.6 11.2 2 20 2c5.3 0 9.9 2.6 12 6.6C34.1 4.6 38.7 2 44 2c8.8 0 16 6.6 16 15.8 0 15.6-26.8 36.7-28 37.7z"
+            />
+          </svg>
+        </button>
+
+        <p id="intro-sender" class="intro-sender hidden"></p>
+      </div>
+    </section>
+
+    <!-- ==================== PANTALLA 2: EXPERIENCIA COMPLETA ==================== -->
+    <section id="experience-screen" class="experience-screen hidden" aria-label="Sorpresa de cumpleaños">
+      <!-- 1. Encabezado + Galería de 3 fotos -->
+      <header class="hero-header reveal">
+        <h2 id="hero-headline" class="hero-headline">
+          Hoy es el cumpleaños de mi persona favorita
+        </h2>
+        <p id="hero-date" class="hero-date">18 DE NOVIEMBRE</p>
+      </header>
+
+      <section class="gallery-section reveal" aria-label="Galería de recuerdos">
+        <div class="photo-frame" id="photo-frame">
+          <div class="photo-slides" id="photo-slides">
+            <!-- Imágenes insertadas por app.js -->
+          </div>
+          <button class="photo-nav prev" id="photo-prev" type="button" aria-label="Foto anterior">‹</button>
+          <button class="photo-nav next" id="photo-next" type="button" aria-label="Foto siguiente">›</button>
+          <div class="photo-dots" id="photo-dots" aria-label="Indicadores de foto"></div>
+        </div>
+        <p id="couple-title" class="couple-title">saruuuh</p>
+      </section>
+
+      <!-- 2. Casete Retro + Reproductor de Canción -->
+      <section class="cassette-section reveal" aria-label="Nuestra canción">
+        <button
+          id="cassette-btn"
+          class="cassette-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="music-player-box"
+        >
+          <div class="cassette-body">
+            <div class="cassette-screws">
+              <span></span><span></span>
+            </div>
+            <div class="cassette-label">
+              <span class="cassette-lines"></span>
+              <span id="cassette-title" class="cassette-title">Nuestra canción</span>
+              <div class="cassette-window">
+                <span class="reel"></span>
+                <span class="tape-bridge"></span>
+                <span class="reel"></span>
+              </div>
+            </div>
+            <div class="cassette-bottom">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </button>
+
+        <p id="cassette-hint" class="cassette-hint">Toca para ponerla</p>
+
+        <div id="music-player-box" class="music-player-box hidden">
+          <div id="music-embed-container" class="music-embed-container"></div>
+          <p id="play-hint" class="play-hint">Dale al play antes de abrir la carta</p>
+        </div>
+
+        <div class="scroll-cue">
+          <p id="scroll-hint" class="scroll-hint">Ahora sigue bajando</p>
+          <span class="scroll-arrow" aria-hidden="true">↓</span>
+        </div>
+      </section>
+
+      <!-- 3. Sobre con Sello de Lacre y Carta Personalizada -->
+      <section class="letter-section reveal" aria-label="Carta personalizada">
+        <div id="envelope-wrapper" class="envelope-wrapper">
+          <div class="envelope-card" id="envelope-card">
+            <div class="envelope-flap"></div>
+            <div class="envelope-body">
+              <button
+                id="wax-seal-btn"
+                class="wax-seal-btn"
+                type="button"
+                aria-label="Abrir sobre con sello de lacre"
+              >
+                <span id="seal-text" class="seal-text">PARA TI</span>
+              </button>
+              <p id="envelope-prompt" class="envelope-prompt">Hay algo dentro para ti</p>
+            </div>
+          </div>
+          <p id="envelope-footer" class="envelope-footer">HECHO CON AMOR</p>
+        </div>
+
+        <article id="letter-paper" class="letter-paper hidden" aria-live="polite">
+          <div id="letter-body" class="letter-body">
+            <!-- Párrafos insertados por app.js -->
+          </div>
+          <p id="letter-closing" class="letter-closing">
+            Cada año tuyo es un capítulo nuevo, y pienso estar en todos
+          </p>
+        </article>
+      </section>
+
+      <!-- 4. Brindis Animado -->
+      <section class="toast-section reveal" aria-label="Brindis de cumpleaños">
+        <div class="toast-illustration" aria-hidden="true">
+          <svg viewBox="0 0 120 100" class="champagne-svg">
+            <!-- Destellos -->
+            <g class="sparkles">
+              <path d="M60 8 L62 16 L60 24 L58 16 Z" />
+              <path d="M52 16 L60 18 L68 16 L60 14 Z" />
+              <circle cx="43" cy="22" r="2.2" />
+              <circle cx="77" cy="22" r="2.2" />
+            </g>
+            <!-- Copa izquierda -->
+            <g class="glass-left">
+              <path
+                d="M28 32 L46 26 L49 48 C50 56 44 62 39 63 L42 84 M33 86 L51 82"
+                fill="none"
+                stroke="#b78b3e"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path d="M31 40 L47 36 L48 48 C48 54 43 59 39 60 C35 59 31 54 31 48 Z" fill="#f3d68a" opacity="0.7" />
+            </g>
+            <!-- Copa derecha -->
+            <g class="glass-right">
+              <path
+                d="M74 26 L92 32 L89 48 C88 54 84 59 80 60 C75 59 71 54 72 46 Z"
+                fill="#f3d68a"
+                opacity="0.7"
+              />
+              <path
+                d="M74 26 L92 32 L89 48 C88 56 83 62 79 63 L76 84 M67 82 L85 86"
+                fill="none"
+                stroke="#b78b3e"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </g>
+          </svg>
+        </div>
+        <p id="toast-text" class="toast-text">Por muchos cumpleaños más viéndote brillar</p>
+      </section>
+
+      <!-- 4b. Álbum de Momentos (Exploratorio: Baraja, Capítulos y Mosaico) -->
+      <section id="album-section" class="album-section reveal" aria-label="Álbum de momentos">
+        <div class="album-header">
+          <h3 id="album-title" class="album-title">Álbum de Momentos</h3>
+          <p id="album-subtitle" class="album-subtitle">Explora tus recuerdos a tu ritmo</p>
+        </div>
+
+        <!-- Barra de progreso de exploración -->
+        <div class="album-progress-wrap" aria-live="polite">
+          <div class="album-progress-top">
+            <span id="album-progress-text">Has descubierto 1 de 50 recuerdos</span>
+            <span id="album-progress-pct">2%</span>
+          </div>
+          <div class="album-progress-track">
+            <div id="album-progress-fill" class="album-progress-fill" style="width: 2%"></div>
+          </div>
+        </div>
+
+        <!-- Selector de modo de exploración -->
+        <div class="album-modes" id="album-modes" role="tablist" aria-label="Modo de exploración del álbum">
+          <button type="button" class="album-mode-btn active" data-mode="deck">🃏 Baraja</button>
+          <button type="button" class="album-mode-btn" data-mode="chapters">📖 Capítulos</button>
+          <button type="button" class="album-mode-btn" data-mode="grid">🎞️ Mosaico</button>
+        </div>
+
+        <!-- MODO 1: Baraja Polaroid interactiva (deslizar / explorar / sorpresa) -->
+        <div id="album-view-deck" class="album-view-deck">
+          <div id="polaroid-stack" class="polaroid-stack" aria-label="Baraja de recuerdos">
+            <!-- Tarjetas apiladas generadas por app.js -->
+          </div>
+          <p class="deck-hint">Desliza la foto o toca para verla en grande</p>
+          <div class="deck-controls">
+            <button type="button" id="deck-prev-btn" class="deck-btn" aria-label="Recuerdo anterior">←</button>
+            <button type="button" id="deck-surprise-btn" class="deck-btn deck-btn-surprise">✨ Sorpresa</button>
+            <button type="button" id="deck-next-btn" class="deck-btn" aria-label="Siguiente recuerdo">→</button>
+          </div>
+        </div>
+
+        <!-- MODO 2: Capítulos temáticos desplegables -->
+        <div id="album-view-chapters" class="album-view-chapters hidden">
+          <!-- Capítulos generados por app.js -->
+        </div>
+
+        <!-- MODO 3: Mosaico Polaroid con filtros -->
+        <div id="album-view-grid" class="album-view-grid hidden">
+          <div class="album-filters" id="album-filters" role="tablist" aria-label="Filtrar recuerdos">
+            <button type="button" class="album-filter-btn active" data-filter="all">Todos</button>
+            <button type="button" class="album-filter-btn" data-filter="image">Fotos</button>
+            <button type="button" class="album-filter-btn" data-filter="video">Videos</button>
+          </div>
+          <div id="album-grid" class="album-grid">
+            <!-- Tarjetas generadas por app.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Foto Final + Audio de Felicitación Opcional -->
+      <section class="final-section reveal" aria-label="Mensaje final">
+        <div class="final-photo-frame">
+          <img id="final-photo" src="assets/photo-final.jpg" alt="Recuerdo especial" />
+        </div>
+        <p id="final-phrase" class="final-phrase">Gracias por compartir tu vida conmigo</p>
+
+        <!-- Reproductor de nota de voz (se oculta si no hay audio configurado) -->
+        <div id="voice-note-box" class="voice-note-box">
+          <button id="voice-play-btn" class="voice-play-btn" type="button" aria-label="Reproducir audio de felicitación">
+            <span class="play-icon" id="voice-play-icon">▶</span>
+          </button>
+          <div class="voice-wave-wrap">
+            <div class="voice-bars" id="voice-bars" aria-hidden="true">
+              <!-- Barras generadas por app.js -->
+            </div>
+          </div>
+          <span id="voice-time" class="voice-time">0:12</span>
+        </div>
+      </section>
+
+      <!-- Pie discreto con acceso al personalizador -->
+      <footer class="app-footer">
+        <a href="editor.html" class="customize-link">Personalizar regalo / Crear QR</a>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Visor Lightbox para fotos y videos del álbum -->
+  <div id="media-lightbox" class="media-lightbox hidden" role="dialog" aria-modal="true" aria-label="Visor de recuerdos">
+    <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Cerrar visor">×</button>
+    <button id="lightbox-prev" class="lightbox-nav prev" type="button" aria-label="Recuerdo anterior">‹</button>
+    <div id="lightbox-stage" class="lightbox-stage"></div>
+    <button id="lightbox-next" class="lightbox-nav next" type="button" aria-label="Siguiente recuerdo">›</button>
+    <div id="lightbox-counter" class="lightbox-counter">1 / 50</div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
