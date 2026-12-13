@@ -54,7 +54,7 @@
       coupleEl.classList.add("hidden");
     }
 
-    document.getElementById("cassette-title").textContent = config.song?.cassetteLabel || "Nuestra canción";
+    document.getElementById("cassette-title").textContent = config.song?.cassetteLabel || "Reproduce esta canción";
     document.getElementById("cassette-hint").textContent = config.song?.cassetteHint || "Toca para ponerla";
     document.getElementById("play-hint").textContent = config.song?.playHint || "Dale al play antes de abrir la carta";
     document.getElementById("scroll-hint").textContent = config.song?.scrollHint || "Ahora sigue bajando";
@@ -777,199 +777,7 @@
       return card;
     }
 
-    // ==================== MODO 1: BARAJA POLAROID ====================
-    const stackEl = document.getElementById("polaroid-stack");
-    const deckPrevBtn = document.getElementById("deck-prev-btn");
-    const deckNextBtn = document.getElementById("deck-next-btn");
-    const deckSurpriseBtn = document.getElementById("deck-surprise-btn");
-    let deckIndex = 0;
-
-    function buildDeckCard(item, index, roleClass) {
-      const card = document.createElement("div");
-      card.className = `polaroid-deck-card ${roleClass}`;
-
-      const media = document.createElement("div");
-      media.className = "polaroid-deck-media";
-
-      if (item.type === "video") {
-        const video = document.createElement("video");
-        video.src = item.src;
-        video.muted = true;
-        video.playsInline = true;
-        video.preload = "metadata";
-        media.appendChild(video);
-
-        const badge = document.createElement("span");
-        badge.className = "album-video-badge";
-        badge.textContent = "▶ Video";
-        media.appendChild(badge);
-      } else {
-        const img = document.createElement("img");
-        img.src = item.src;
-        img.alt = `Recuerdo ${index + 1}`;
-        media.appendChild(img);
-      }
-
-      const caption = document.createElement("div");
-      caption.className = "polaroid-deck-caption";
-      const title = document.createElement("span");
-      title.className = "polaroid-caption-title";
-      title.textContent = `Recuerdo #${String(index + 1).padStart(2, "0")}`;
-
-      const pill = document.createElement("span");
-      pill.className = "polaroid-caption-pill";
-      pill.textContent = item.type === "video" ? "Ver video" : `${index + 1} / ${items.length}`;
-
-      caption.appendChild(title);
-      caption.appendChild(pill);
-      card.appendChild(media);
-      card.appendChild(caption);
-
-      if (roleClass === "is-front") {
-        let startX = 0;
-        let currentX = 0;
-        let isDragging = false;
-
-        card.addEventListener("pointerdown", (e) => {
-          startX = e.clientX;
-          currentX = 0;
-          isDragging = true;
-          card.classList.add("dragging");
-          card.setPointerCapture(e.pointerId);
-        });
-
-        card.addEventListener("pointermove", (e) => {
-          if (!isDragging) return;
-          currentX = e.clientX - startX;
-          card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.04}deg)`;
-        });
-
-        card.addEventListener("pointerup", () => {
-          if (!isDragging) return;
-          isDragging = false;
-          card.classList.remove("dragging");
-          card.style.transform = "";
-
-          if (Math.abs(currentX) > 65) {
-            stepDeck(currentX < 0 ? 1 : -1);
-          } else if (Math.abs(currentX) < 10) {
-            openLightbox(items, index);
-          }
-        });
-
-        card.addEventListener("pointercancel", () => {
-          isDragging = false;
-          card.classList.remove("dragging");
-          card.style.transform = "";
-        });
-      }
-
-      return card;
-    }
-
-    function renderDeck() {
-      stackEl.innerHTML = "";
-      markDiscovered(deckIndex);
-      const back2Idx = (deckIndex + 2) % items.length;
-      const back1Idx = (deckIndex + 1) % items.length;
-
-      if (items.length > 2) stackEl.appendChild(buildDeckCard(items[back2Idx], back2Idx, "is-back-2"));
-      if (items.length > 1) stackEl.appendChild(buildDeckCard(items[back1Idx], back1Idx, "is-back-1"));
-      stackEl.appendChild(buildDeckCard(items[deckIndex], deckIndex, "is-front"));
-    }
-
-    function stepDeck(delta) {
-      deckIndex = (deckIndex + delta + items.length) % items.length;
-      renderDeck();
-    }
-
-    deckPrevBtn.addEventListener("click", () => stepDeck(-1));
-    deckNextBtn.addEventListener("click", () => stepDeck(1));
-    deckSurpriseBtn.addEventListener("click", () => {
-      if (items.length <= 1) return;
-      let rand = deckIndex;
-      while (rand === deckIndex) {
-        rand = Math.floor(Math.random() * items.length);
-      }
-      deckIndex = rand;
-      renderDeck();
-    });
-
-    // ==================== MODO 2: CAPÍTULOS TEMÁTICOS ====================
-    const chaptersEl = document.getElementById("album-view-chapters");
-    function renderChapters() {
-      const photosOnly = items.filter((i) => i.type === "image");
-      const videosOnly = items.filter((i) => i.type === "video");
-      const third = Math.ceil(photosOnly.length / 3);
-
-      const chapters = [
-        { title: "Capítulo I · Primeros Momentos", list: photosOnly.slice(0, third) },
-        { title: "Capítulo II · Risas & Complicidad", list: photosOnly.slice(third, third * 2) },
-        { title: "Capítulo III · Videos Inolvidables", list: videosOnly },
-        { title: "Capítulo IV · Instantes que Atesoro", list: photosOnly.slice(third * 2) }
-      ].filter((c) => c.list.length > 0);
-
-      chaptersEl.innerHTML = "";
-      chapters.forEach((chap, cIdx) => {
-        const card = document.createElement("div");
-        card.className = cIdx === 0 ? "chapter-card open" : "chapter-card";
-
-        const headerBtn = document.createElement("button");
-        headerBtn.type = "button";
-        headerBtn.className = "chapter-header-btn";
-
-        const thumb = document.createElement("div");
-        thumb.className = "chapter-thumb";
-        const firstItem = chap.list[0];
-        if (firstItem.type === "video") {
-          const v = document.createElement("video");
-          v.src = firstItem.src;
-          v.muted = true;
-          v.preload = "metadata";
-          thumb.appendChild(v);
-        } else {
-          const im = document.createElement("img");
-          im.src = firstItem.src;
-          im.alt = chap.title;
-          thumb.appendChild(im);
-        }
-
-        const info = document.createElement("div");
-        info.className = "chapter-info";
-        info.innerHTML = `
-          <h4 class="chapter-title">${chap.title}</h4>
-          <p class="chapter-meta">${chap.list.length} recuerdos en este capítulo</p>
-        `;
-
-        const chevron = document.createElement("span");
-        chevron.className = "chapter-chevron";
-        chevron.textContent = "⌄";
-
-        headerBtn.appendChild(thumb);
-        headerBtn.appendChild(info);
-        headerBtn.appendChild(chevron);
-
-        const body = document.createElement("div");
-        body.className = cIdx === 0 ? "chapter-body" : "chapter-body hidden";
-
-        chap.list.forEach((item, idx) => {
-          const label = item.type === "video" ? `Video #${idx + 1}` : `Momento #${idx + 1}`;
-          body.appendChild(createPolaroidThumb(item, label, () => openLightbox(chap.list, idx)));
-        });
-
-        headerBtn.addEventListener("click", () => {
-          const willOpen = body.classList.contains("hidden");
-          body.classList.toggle("hidden", !willOpen);
-          card.classList.toggle("open", willOpen);
-        });
-
-        card.appendChild(headerBtn);
-        card.appendChild(body);
-        chaptersEl.appendChild(card);
-      });
-    }
-
-    // ==================== MODO 3: MOSAICO POLAROID ====================
+    // ==================== MOSAICO POLAROID ====================
     function renderGrid(filter) {
       const filtered = filter === "all" ? items : items.filter((item) => item.type === filter);
       grid.innerHTML = "";
@@ -988,25 +796,6 @@
       });
     });
 
-    // Selector de modo (Baraja / Capítulos / Mosaico)
-    const modeBtns = document.querySelectorAll(".album-mode-btn");
-    const views = {
-      deck: document.getElementById("album-view-deck"),
-      chapters: document.getElementById("album-view-chapters"),
-      grid: document.getElementById("album-view-grid")
-    };
-
-    modeBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const mode = btn.dataset.mode;
-        modeBtns.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        Object.keys(views).forEach((k) => views[k].classList.toggle("hidden", k !== mode));
-      });
-    });
-
-    renderDeck();
-    renderChapters();
     renderGrid("all");
   }
 
@@ -1448,6 +1237,5 @@
   initCassettePlayer();
   initEnvelopeLetter();
   initAlbum();
-  initVoiceNote();
   initGiftsHunt();
 })();

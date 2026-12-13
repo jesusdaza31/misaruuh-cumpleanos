@@ -31,7 +31,7 @@ window.BIRTHDAY_CONFIG = {
     type: "youtube",
     youtubeId: "450p7goxZqg",
     audioUrl: "",
-    cassetteLabel: "Nuestra canción",
+    cassetteLabel: "Reproduce esta canción",
     cassetteHint: "Toca para ponerla",
     playHint: "Dale al play antes de abrir la carta",
     scrollHint: "Ahora sigue bajando"
@@ -114,10 +114,10 @@ window.BIRTHDAY_CONFIG = {
 
   finalSection: {
     photo: "assets/album/foto-42.jpeg",
-    phrase: "Gracias por ser la mejor hermanita del mundo",
+    phrase: "Que Dios te bendiga y te proteja siempre, y que siempre seas esa niña feliz que eres.",
     // Deja "" para ocultar la nota de voz, usa "demo" para probar el reproductor,
     // o pon la ruta/URL de tu archivo de audio (.mp3, .wav, .m4a, .ogg).
-    voiceNoteUrl: "demo",
+    voiceNoteUrl: "",
     voiceNoteLabel: "Escucha mi mensaje"
   }
 };

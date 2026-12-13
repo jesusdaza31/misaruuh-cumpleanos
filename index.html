@@ -129,7 +129,7 @@
             </div>
             <div class="cassette-label">
               <span class="cassette-lines"></span>
-              <span id="cassette-title" class="cassette-title">Nuestra canción</span>
+              <span id="cassette-title" class="cassette-title">Reproduce esta canción</span>
               <div class="cassette-window">
                 <span class="reel"></span>
                 <span class="tape-bridge"></span>
@@ -247,45 +247,8 @@
           </div>
         </div>
 
-        <!-- Selector de modo de exploración -->
-        <div class="album-modes" id="album-modes" role="tablist" aria-label="Modo de exploración del álbum">
-          <button type="button" class="album-mode-btn active" data-mode="deck">
-            <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7v11a2 2 0 0 0 2 2h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            <span>Baraja</span>
-          </button>
-          <button type="button" class="album-mode-btn" data-mode="chapters">
-            <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5Zm16 0A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2V5.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-            <span>Capítulos</span>
-          </button>
-          <button type="button" class="album-mode-btn" data-mode="grid">
-            <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-            <span>Mosaico</span>
-          </button>
-        </div>
-
-        <!-- MODO 1: Baraja Polaroid interactiva (deslizar / explorar / sorpresa) -->
-        <div id="album-view-deck" class="album-view-deck">
-          <div id="polaroid-stack" class="polaroid-stack" aria-label="Baraja de recuerdos">
-            <!-- Tarjetas apiladas generadas por app.js -->
-          </div>
-          <p class="deck-hint">Desliza la foto o toca para verla en grande</p>
-          <div class="deck-controls">
-            <button type="button" id="deck-prev-btn" class="deck-btn" aria-label="Recuerdo anterior">←</button>
-            <button type="button" id="deck-surprise-btn" class="deck-btn deck-btn-surprise">
-              <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" fill="currentColor"/></svg>
-              <span>Sorpresa</span>
-            </button>
-            <button type="button" id="deck-next-btn" class="deck-btn" aria-label="Siguiente recuerdo">→</button>
-          </div>
-        </div>
-
-        <!-- MODO 2: Capítulos temáticos desplegables -->
-        <div id="album-view-chapters" class="album-view-chapters hidden">
-          <!-- Capítulos generados por app.js -->
-        </div>
-
-        <!-- MODO 3: Mosaico Polaroid con filtros -->
-        <div id="album-view-grid" class="album-view-grid hidden">
+        <!-- Mosaico Polaroid con filtros -->
+        <div id="album-view-grid" class="album-view-grid">
           <div class="album-filters" id="album-filters" role="tablist" aria-label="Filtrar recuerdos">
             <button type="button" class="album-filter-btn active" data-filter="all">Todos</button>
             <button type="button" class="album-filter-btn" data-filter="image">Fotos</button>
@@ -302,20 +265,7 @@
         <div class="final-photo-frame">
           <img id="final-photo" src="assets/photo-final.jpg" alt="Recuerdo especial" />
         </div>
-        <p id="final-phrase" class="final-phrase">Gracias por compartir tu vida conmigo</p>
-
-        <!-- Reproductor de nota de voz (se oculta si no hay audio configurado) -->
-        <div id="voice-note-box" class="voice-note-box">
-          <button id="voice-play-btn" class="voice-play-btn" type="button" aria-label="Reproducir audio de felicitación">
-            <span class="play-icon" id="voice-play-icon">▶</span>
-          </button>
-          <div class="voice-wave-wrap">
-            <div class="voice-bars" id="voice-bars" aria-hidden="true">
-              <!-- Barras generadas por app.js -->
-            </div>
-          </div>
-          <span id="voice-time" class="voice-time">0:12</span>
-        </div>
+        <p id="final-phrase" class="final-phrase">Que Dios te bendiga y te proteja siempre, y que siempre seas esa niña feliz que eres.</p>
       </section>
 
       <!-- 6. Aún faltan 2 regalos más por descubrir -->
